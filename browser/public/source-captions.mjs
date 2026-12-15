@@ -53,10 +53,19 @@ const normalized = word => word.toLowerCase().replaceAll('’', "'");
 
 export function captionDifferences(section, cues, screen = false) {
   if (screen) return screenDifferences(section, cues);
-  const local = [...section.text.matchAll(tokens)];
   const source = cues.filter(cue => (cue.start + cue.end) / 2 >= section.start &&
     (cue.start + cue.end) / 2 < section.end).flatMap(cue =>
     [...cue.text.matchAll(tokens)].map(match => ({ text: match[0], time: Math.max(section.start, cue.start) })));
+  return alignedDifferences(section, source);
+}
+
+export function recheckChanges(section, text) {
+  const source = [...text.matchAll(tokens)].map(token => ({ text: token[0], index: token.index }));
+  return alignedDifferences(section, source, text) ?? [];
+}
+
+function alignedDifferences(section, source, suggestion) {
+  const local = [...section.text.matchAll(tokens)];
   if (!source.length || local.length > 350 || source.length > 350) return null;
 
   // Align matching words before showing consecutive differences.
@@ -91,6 +100,16 @@ export function captionDifferences(section, cues, screen = false) {
     const caption = source.slice(firstSource, j).map(word => word.text).join(' ');
     while (section.words[timedIndex] && section.words[timedIndex].index < start) timedIndex++;
     const time = j > firstSource ? source[firstSource].time : section.words[timedIndex]?.start ?? section.start;
+    if (suggestion) {
+      // Offer substitutions and missing phrases. Never suggest deleting original words.
+      if (!caption) continue;
+      const from = source[firstSource].index;
+      const to = j === source.length ? suggestion.length : source[j - 1].index + source[j - 1].text.length;
+      const replacement = suggestion.slice(from, to);
+      const suffix = j === source.length && old ? section.text.length : end;
+      differences.push({ start, end: suffix, old, from, to, replacement });
+      continue;
+    }
     // The two engines can split the same phrase on opposite sides of a section edge.
     if ((!old || !caption) && (start === 0 || i === local.length)) continue;
     differences.push({ start, end, time, old, caption });

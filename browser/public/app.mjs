@@ -1,7 +1,8 @@
+import { inspectSection, hasLoop } from './quality.mjs';
 import { transcriptFinished, transcriptCopied } from './analytics.mjs';
 import { fetchPublicMedia } from './tiktok.mjs';
 import { cleanTranscript } from './cleanup.mjs';
-import { fetchSourceCaptions, captionDifferences } from './source-captions.mjs';
+import { fetchSourceCaptions, captionDifferences, recheckChanges } from './source-captions.mjs';
 
 const demo = 'https://x.com/poteto/status/2131297203998036158';
 const el = id => document.getElementById(id);
@@ -230,10 +231,48 @@ player.addEventListener('playing', () => {
 transcript.addEventListener('scroll', syncHighlightScroll);
 
 function resetRecheck() {
+  el("word-changes").replaceChildren();
   recheckSuggestion = undefined;
   el('recheck-comparison').hidden = true;
   el('use-recheck').hidden = true;
   el('apply-status').textContent = '';
+}
+
+function updateQuality() {
+  const panel = el('quality');
+  const links = panel.querySelector('div');
+  links.replaceChildren();
+  let repeated = false;
+  for (const [key, section] of sections) {
+    if (section.offset === null) continue;
+    const issue = inspectSection(section, sourceSamples);
+    if (!issue) continue;
+    repeated ||= hasLoop(section.text);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'secondary';
+    button.textContent = clock(issue.time) + ' · ' + issue.reason;
+    button.onclick = () => {
+      if (el('submit').disabled) return;
+      const picker = el('section');
+      setReviewOpen(true);
+      picker.value = key;
+      picker.dispatchEvent(new Event('change'));
+      player.currentTime = Math.max(0, issue.time - 3);
+      player.play().catch(() => status('Press play to listen.', true));
+      reviewPanel.scrollIntoView({ block: 'nearest' });
+    };
+    links.append(button);
+  }
+  panel.hidden = !links.childElementCount;
+  panel.querySelector('p').textContent = repeated
+    ? 'Repeated phrases may be inaccurate. Check the audio, especially if the speaker switches languages.'
+    : 'Listen to check the wording.';
+  if (completed) {
+    const title = panel.hidden ? 'Transcript' : 'Check transcript';
+    el('result-title').textContent = title;
+    document.title = (panel.hidden ? 'Transcript ready' : title) + ' · Transcriber';
+  }
 }
 
 function canReplace(section) {
@@ -246,6 +285,7 @@ function updateApplyButton() {
   if (!recheckSuggestion) return;
   const available = canReplace(recheckSuggestion.section);
   el('use-recheck').hidden = !available;
+  el('word-changes').hidden = !available;
   el('apply-status').textContent = available ? '' : 'This section was edited. Your edits are intact.';
 }
 
@@ -269,6 +309,7 @@ el('text').addEventListener('input', ({ target }) => {
     else if (section.offset + section.text.length > start) section.offset = null;
   }
   previousTranscript = after;
+  if (completed) updateQuality();
   updateApplyButton();
   updatePlaybackHighlight(true);
   refreshCaptionComparison();
@@ -285,10 +326,42 @@ function replaceSection(section, text, words) {
   }
   section.text = text;
   section.words = words;
+  updateQuality();
   section.option.text = sectionLabel(section);
   updatePlaybackHighlight(true);
   if (cleanedView) updateCleanup();
   renderReader();
+}
+
+function showChanges() {
+  const list = el('word-changes');
+  list.replaceChildren();
+  const { section, text, words } = recheckSuggestion;
+  for (const change of recheckChanges(section, text)) {
+    const { start, end, old, from, to, replacement } = change;
+    const button = document.createElement('button');
+    button.className = 'secondary';
+    button.textContent = old ? old + ' → ' + replacement : 'Add “' + replacement + '”';
+    button.onclick = () => {
+      if (!canReplace(section) || section !== recheckSuggestion?.section) return;
+      const prefix = !old && start === section.text.length ? ' ' : '';
+      const insert = prefix + replacement + (!old && !prefix ? ' ' : '');
+      const delta = insert.length - (end - start);
+      const before = section.words.filter(w => w.index + w.length <= start);
+      const after = section.words.filter(w => w.index >= end).map(w => ({ ...w, index: w.index + delta }));
+      const added = words.filter(w => w.index >= from && w.index < to).map(w => ({
+        ...w, index: w.index - from + start + prefix.length, length: Math.min(w.length, to - w.index),
+        start: Math.max(w.start, before.at(-1)?.end ?? section.start),
+        end: Math.min(w.end, after[0]?.start ?? section.end),
+      })).filter(w => w.end > w.start);
+      replaceSection(section, section.text.slice(0, start) + insert + section.text.slice(end),
+        [...before, ...added, ...after]);
+      el('first-pass').textContent = section.text;
+      el('apply-status').textContent = 'Wording updated.';
+      showChanges();
+    };
+    list.append(button);
+  }
 }
 
 el('use-recheck').onclick = () => {
@@ -299,6 +372,7 @@ el('use-recheck').onclick = () => {
     return;
   }
   replaceSection(section, text, words);
+  el("word-changes").replaceChildren();
   recheckSuggestion = undefined;
   el('use-recheck').hidden = true;
   el('apply-status').textContent = 'Section updated.';
@@ -483,6 +557,7 @@ scanButton.onclick = async () => {
 };
 
 function resetPlayback() {
+  el('quality').hidden = true;
   scanRequest?.abort();
   scanRequest = screenComparison = undefined;
   if (scanVideoURL) URL.revokeObjectURL(scanVideoURL);
@@ -665,11 +740,22 @@ el('recheck').onclick = async () => {
     const { text, words } = await transcribe(sourceSamples.slice(start, end), () => {}, true);
     if (!text) throw new Error('No speech was transcribed in this section.');
     el('second-pass').textContent = text;
+    if (hasLoop(text)) {
+      el('second-pass').textContent = 'The recheck also repeated itself. Replay the audio or compare captions.';
+      finishJob('Check transcript', 'ready');
+      return;
+    }
+    if (hasLoop(section.text)) {
+      el('apply-status').textContent = 'Compare only. Repeated text can indicate speech the English model cannot follow.';
+      finishJob('Check transcript', 'ready');
+      return;
+    }
     if (text !== section.text) {
       const alignedWords = words.map(word => ({
         ...word, start: section.start + word.start, end: section.start + word.end,
       }));
       recheckSuggestion = { section, text, words: alignedWords };
+      showChanges();
       updateApplyButton();
     }
     finishJob('Recheck ready', 'ready');
@@ -837,6 +923,7 @@ async function runTranscription(file) {
     result.dataset.totalMs = Math.round(performance.now() - start);
     result.hidden = false;
     finishJob('Transcript ready', 'ready');
+    updateQuality();
     transcriptFinished();
     document.querySelector('main').classList.add('source-collapsed');
     el('new-transcript').hidden = false;

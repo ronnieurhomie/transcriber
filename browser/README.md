@@ -6,7 +6,8 @@ Paste a full public TikTok video, Instagram Reel or X post URL or choose an audi
 
 - Follow the words during playback or click the text to seek.
 - Edit and copy the original, or copy a reading version with punctuation cleanup.
-- Recheck a section with Whisper Small, compare available source captions, or scan on-screen captions. Review differences before applying a replacement.
+- Select a warning to replay the passage with three seconds of context. Checks for repetition and timing gaps run locally without a second download and can miss errors.
+- Recheck a section with Whisper Small, compare available source captions, or scan on-screen captions. Choose individual corrections or replace the section. Suspected repetition loops are comparison-only. Manual edits are protected.
 
 The browser downloads about 66 MB for the first transcription. Optional rechecking and on-screen scanning download about 252 MB and 7 MB respectively on first use. Browser caching and device performance vary.
 

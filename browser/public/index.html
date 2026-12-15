@@ -29,6 +29,7 @@
 <progress id="job-progress" aria-label="Transcription progress" max="1" hidden></progress>
 </div>
 <section id="result" hidden><div class="actions result-heading"><h2 id="result-title" tabindex="-1">Transcript</h2><div class="actions transcript-actions"><div id="cleanup" role="group" aria-label="Transcript view" hidden><button id="show-original" type="button" aria-pressed="true">Original</button><button id="show-cleaned" type="button" aria-pressed="false">Cleaned</button></div><button id="edit-transcript" type="button" class="secondary" hidden>Edit</button><button id="copy" class="secondary" aria-label="Copy transcript">Copy</button><button id="copy-cleaned" class="secondary" aria-label="Copy cleaned text" hidden>Copy</button><button id="review-toggle" type="button" class="secondary" aria-controls="recheck-controls" aria-expanded="false" hidden>Review</button></div></div>
+<aside id="quality" aria-label="Check transcript" hidden><p></p><div></div></aside>
 <div class="review-layout">
 <div id="replay" hidden>
 <audio id="source-audio" preload="metadata"></audio>
@@ -83,6 +84,7 @@
 <div id="recheck-comparison" hidden>
 <div><h3>Current text</h3><p id="first-pass"></p></div>
 <div><h3>Rechecked text</h3><p id="second-pass"></p>
+<div id="word-changes"></div>
 <button id="use-recheck" type="button" class="secondary" hidden>Replace section</button>
 <p id="apply-status" role="status"></p></div>
 </div>
