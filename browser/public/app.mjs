@@ -683,7 +683,8 @@ function finishJob(message, state) {
   document.title = (state === 'error' ? 'Needs attention' : message) + ' · Transcriber';
 }
 async function samplesFrom(buffer) {
-  const context = new AudioContext();
+  // Keep the decode path independent of the current speaker or headset.
+  const context = new AudioContext({ sampleRate: 48000 });
   try {
     const audio = await context.decodeAudioData(buffer).catch(() => {
       throw new Error('Could not read the audio. Try an MP3, WAV, or MP4 with sound.');
@@ -922,8 +923,8 @@ async function runTranscription(file) {
     result.dataset.source = source;
     result.dataset.totalMs = Math.round(performance.now() - start);
     result.hidden = false;
-    finishJob('Transcript ready', 'ready');
     updateQuality();
+    finishJob(el('quality').hidden ? 'Transcript ready' : 'Check transcript', 'ready');
     transcriptFinished();
     document.querySelector('main').classList.add('source-collapsed');
     el('new-transcript').hidden = false;

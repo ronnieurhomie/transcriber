@@ -33,13 +33,82 @@ const load = device => pipeline('automatic-speech-recognition', model, {
   device, dtype: 'q8', progress_callback: modelProgress(),
 });
 
+// Stream the two pinned q8 weights sequentially into the runtime's own cache.
+// A failed transfer can then retry without fetching the completed weight again.
+async function prepareSmall() {
+  const cache = await self.caches?.open('transformers-cache').catch(() => null);
+  if (!cache || !self.TransformStream) return false;
+  const files = [
+    ['encoder_model_quantized.onnx', 92240508],
+    ['decoder_model_merged_quantized.onnx', 156794981],
+  ];
+  const total = files.reduce((sum, [, size]) => sum + size, 0);
+  let done = 0;
+  for (const [name, size] of files) {
+    const url = new URL('/model/small-words/onnx/' + name, self.location).href;
+    const hit = await cache.match(url);
+    if (hit) {
+      hit.body?.cancel();
+      const length = hit.headers.get('content-length');
+      if (!length || Number(length) === size) {
+        done += size;
+        continue;
+      }
+      await cache.delete(url);
+    }
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const controller = new AbortController();
+      let timer, received = 0, last = -1;
+      const reset = () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => controller.abort(), 45000);
+      };
+      try {
+        reset();
+        const response = await fetch(url, { signal: controller.signal, cache: 'no-store' });
+        if (response.status === 429) throw new Error('Too many downloads. Try again in a minute.');
+        if (!response.ok) throw new Error('Download unavailable');
+        const stream = response.body.pipeThrough(new TransformStream({
+          transform(chunk, output) {
+            reset();
+            received += chunk.byteLength;
+            const fraction = (done + received) / total;
+            if (fraction - last >= 0.005) {
+              self.postMessage({ status: 'Downloading Whisper Small…', fraction });
+              last = fraction;
+            }
+            output.enqueue(chunk);
+          },
+          flush() {
+            if (received !== size) throw new Error('Incomplete download');
+          },
+        }));
+        await cache.put(url, new Response(stream, { headers: { 'content-length': String(size) } }));
+        done += size;
+        break;
+      } catch (error) {
+        controller.abort();
+        if (error.name === 'QuotaExceededError') return false;
+        if (error.message.startsWith('Too many downloads')) throw error;
+        if (attempt) throw new Error('Whisper Small download interrupted. Try Recheck again.');
+        self.postMessage({ status: 'Retrying Whisper Small download…' });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+  }
+  self.postMessage({ status: 'Preparing Whisper Small…' });
+  return true;
+}
+
 async function recheck(samples) {
   if (!rechecker) {
     self.postMessage({ status: 'Loading Whisper Small…' });
     env.remotePathTemplate = '/model/small-words/';
     try {
+      const cached = await prepareSmall();
       rechecker = await pipeline('automatic-speech-recognition', 'onnx-community/whisper-small.en_timestamped', {
-        device: 'wasm', dtype: 'q8', progress_callback: modelProgress(),
+        device: 'wasm', dtype: 'q8', progress_callback: cached ? undefined : modelProgress(),
       });
     } finally {
       env.remotePathTemplate = '/model/words/';
