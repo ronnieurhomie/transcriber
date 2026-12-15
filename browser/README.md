@@ -1,0 +1,31 @@
+# Transcriber for the browser
+
+[Open Transcriber](https://transcriber.next-ai-lab.workers.dev/)
+
+Paste a full public TikTok or X video URL or choose an audio or video file. Select **Transcribe**. English speech up to 5 minutes and 30 MiB is supported. If a platform blocks a link, try a saved file.
+
+- Follow the words during playback or click the text to seek.
+- Edit and copy the original, or copy a reading version with punctuation cleanup.
+- Recheck a section with Whisper Small, compare available source captions, or scan on-screen captions. Review differences before applying a replacement.
+
+The browser downloads about 66 MB for the first transcription. Optional rechecking and on-screen scanning download about 252 MB and 7 MB respectively on first use. Browser caching and device performance vary.
+
+## Privacy
+
+Speech recognition and caption scanning run on the device. Local media and transcript text stay in the browser. Public TikTok links go to TikWM with a Cloudflare Worker fallback. Public X post IDs go to FxEmbed. The browser fetches media from the platform.
+
+The hosted beta records session counts, country, broad referral source, visible time, finishes and copies. The analytics payload excludes links, file names and transcript text. This checkout disables analytics storage by default.
+
+## Run your own copy
+
+Use Node.js and Wrangler 4. From this directory run:
+
+```sh
+npx wrangler@4 dev
+```
+
+Open the localhost URL Wrangler prints. The Worker serves both static assets and model routes. Model downloads require internet access. Browser runtimes and [third-party notices](public/licenses/) are included.
+
+For deployment, choose a unique Worker name and unused rate limit namespace IDs in your own Cloudflare account before running `npx wrangler@4 deploy`.
+
+Optional analytics require a D1 database bound as `USAGE`, initialized with [schema.sql](analytics/schema.sql), and a separate `USAGE_RATE` rate limiter (60 requests per minute). Set `USAGE_DASHBOARD_PASSCODE` as a Worker secret for the private dashboard at `/insights` with username `admin`. Keep deployment identifiers and secrets out of Git.

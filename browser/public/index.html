@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transcriber</title><link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.mjs"></script>
+</head>
+<body>
+<div class="app-bar"><div class="app-bar-inner"><span class="app-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Transcriber</span><button id="new-transcript" type="button" class="secondary" hidden>New transcript</button></div></div>
+<main>
+<header class="page-heading">
+<h1>Transcribe a video</h1>
+<p>Paste a TikTok or X link, or choose an audio or video file.</p>
+</header>
+<div class="source-panel">
+<form>
+<label for="link">Video link</label>
+<div class="actions link-entry"><input type="url" id="link" required placeholder="Paste video link"><button id="submit" aria-describedby="first-run">Transcribe <span aria-hidden="true">↗</span></button></div>
+</form>
+<div class="source-actions" id="file-fallback">
+<button type="button" id="choose-file" class="secondary">Choose a file</button>
+<input id="local-file" type="file" accept="audio/*,video/*,.m4a,.mp4,.wav,.mp3" hidden>
+<button type="button" id="demo" class="secondary">Try demo</button>
+</div>
+<p id="first-run">Runs on your device <span aria-hidden="true">·</span> First run downloads about 66 MB</p>
+</div>
+<div id="job-status" hidden>
+<div class="actions"><p id="status" role="status"></p><span id="elapsed" aria-hidden="true"></span></div>
+<progress id="job-progress" aria-label="Transcription progress" max="1" hidden></progress>
+</div>
+<section id="result" hidden><div class="actions result-heading"><h2 id="result-title" tabindex="-1">Transcript</h2><div class="actions transcript-actions"><div id="cleanup" role="group" aria-label="Transcript view" hidden><button id="show-original" type="button" aria-pressed="true">Original</button><button id="show-cleaned" type="button" aria-pressed="false">Cleaned</button></div><button id="edit-transcript" type="button" class="secondary" hidden>Edit</button><button id="copy" class="secondary" aria-label="Copy transcript">Copy</button><button id="copy-cleaned" class="secondary" aria-label="Copy cleaned text" hidden>Copy</button><button id="review-toggle" type="button" class="secondary" aria-controls="recheck-controls" aria-expanded="false" hidden>Review</button></div></div>
+<div class="review-layout">
+<div id="replay" hidden>
+<audio id="source-audio" preload="metadata"></audio>
+<div class="player-ui" role="group" aria-label="Audio playback">
+<div class="player-actions">
+<button id="play-audio" type="button" aria-label="Play audio" disabled><span aria-hidden="true"></span></button>
+<button id="rewind-audio" type="button" class="secondary" disabled aria-label="Back 10 seconds">↶ <small>10</small></button>
+<select id="playback-speed" aria-label="Playback speed">
+<option value="0.75">0.75×</option><option value="1" selected>1×</option>
+<option value="1.25">1.25×</option><option value="1.5">1.5×</option>
+<option value="1.75">1.75×</option><option value="2">2×</option>
+<option value="2.5">2.5×</option><option value="3">3×</option>
+</select>
+</div>
+<input id="seek-audio" type="range" min="0" max="1" step="0.01" value="0" aria-label="Audio position" disabled>
+<div class="player-time" aria-hidden="true"><span id="audio-time">0:00</span><span id="audio-duration">0:00</span></div>
+<div class="volume-row"><label for="audio-volume">Volume</label><input type="range" id="audio-volume" min="0" max="1" step="0.05" value="1"></div>
+</div>
+</div>
+<div class="transcript-column">
+<p id="reader-hint" hidden>Click a word to jump to its audio.</p>
+<div id="transcript-reader" aria-label="Timed transcript" hidden></div>
+<div id="transcript-editor">
+<div id="playback-highlight" aria-hidden="true" hidden></div>
+<textarea id="text" aria-label="Transcript" rows="12"></textarea>
+</div>
+<p id="copy-status" role="status" hidden></p>
+<p id="cleanup-status" role="status" hidden></p>
+</div>
+<aside id="recheck-controls" aria-labelledby="review-title" hidden>
+<h3 id="review-title">Review a section</h3>
+<div class="review-workspace">
+<div class="actions review-section">
+<select id="section" aria-label="Transcript section"><option value="">Choose a section</option></select>
+<button id="play-section" type="button" class="secondary" disabled>Replay</button>
+</div>
+<div id="review-tools" class="actions recheck-actions" hidden>
+<select id="review-method" aria-label="Review method">
+<option value="audio">Audio recheck</option>
+<option value="source" hidden>Source captions</option>
+<option value="screen" hidden>On-screen captions</option>
+</select>
+<button id="recheck" type="button" class="secondary" aria-describedby="recheck-size" disabled>Recheck audio</button>
+<button id="compare-captions" type="button" class="secondary" hidden>Compare source captions</button>
+<div id="scan-captions-controls" class="actions" hidden>
+<select id="caption-position" aria-label="On-screen caption position"><option value="bottom">Captions at bottom</option><option value="middle">Captions in middle</option></select>
+<button id="scan-captions" type="button" class="secondary" aria-describedby="scan-size">Scan on-screen captions</button>
+</div>
+</div>
+<p id="recheck-size">First recheck downloads 252 MB.</p>
+<p id="scan-size" hidden>First scan downloads about 7 MB.</p>
+<div id="recheck-comparison" hidden>
+<div><h3>Current text</h3><p id="first-pass"></p></div>
+<div><h3>Rechecked text</h3><p id="second-pass"></p>
+<button id="use-recheck" type="button" class="secondary" hidden>Replace section</button>
+<p id="apply-status" role="status"></p></div>
+</div>
+<section id="caption-comparison" aria-label="Source caption comparison" hidden>
+<p id="caption-status" role="status"></p>
+<ul id="caption-differences"></ul>
+</section></div></aside></div></section>
+<footer><details><summary>Limits, privacy &amp; licenses</summary><p>English speech, up to 5 minutes and 30 MiB. Local files and transcripts stay in your browser.</p><p>Public TikTok links go to TikWM, with Cloudflare as a fallback. Public X post IDs go to FxEmbed.</p><p>Usage analytics count visits, country, broad traffic source, time the page is visible, and when a transcript is finished or copied. Analytics use no cookies and collect no pasted links, files, or transcript text.</p><p><a href="/licenses/">Open-source licenses</a></p></details></footer>
+</main></body></html>

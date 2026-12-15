@@ -1,0 +1,17 @@
+name = "transcriber"
+main = "worker.mjs"
+compatibility_date = "2026-12-09"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[ratelimits]]
+name = "MEDIA_RATE"
+namespace_id = "1001"
+simple = { limit = 6, period = 60 }
+
+[[ratelimits]]
+name = "MODEL_RATE"
+namespace_id = "1002"
+simple = { limit = 24, period = 60 }

@@ -1,11 +1,17 @@
 # Local Shortform Transcriber
 
+**[Try the browser beta](https://transcriber.next-ai-lab.workers.dev/)** · [Browser source and setup](browser/)
+
+Paste a public TikTok or X video link, or choose a local recording. Transcribe English speech on your device, click a word to replay it, and edit or copy the result. No installation or account required. The browser beta supports up to 5 minutes and 30 MiB.
+
+## Mac app
+
 A lightweight, localhost-only Mac app for turning public short-form video URLs
 into verbatim transcripts, optimized for English speech. Transcription runs
 locally with FFmpeg and Whisper—no paid transcription API, accounts, database, analytics, browser
 cookies, or API keys.
 
-## What it does
+## What the Mac app does
 
 1. Paste a public HTTPS TikTok, Instagram, YouTube, X, or Xiaohongshu URL.
 2. Click **Transcribe**.
