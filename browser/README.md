@@ -2,7 +2,7 @@
 
 [Open Transcriber](https://transcriber.next-ai-lab.workers.dev/)
 
-Paste a full public TikTok or X video URL or choose an audio or video file. Select **Transcribe**. English speech up to 5 minutes and 30 MiB is supported. If a platform blocks a link, try a saved file.
+Paste a full public TikTok video, Instagram Reel or X post URL or choose an audio or video file. Select **Transcribe**. English speech up to 5 minutes and 30 MiB is supported. If a platform blocks a link, try a saved file.
 
 - Follow the words during playback or click the text to seek.
 - Edit and copy the original, or copy a reading version with punctuation cleanup.
@@ -12,7 +12,7 @@ The browser downloads about 66 MB for the first transcription. Optional rechecki
 
 ## Privacy
 
-Speech recognition and caption scanning run on the device. Local media and transcript text stay in the browser. Public TikTok links go to TikWM with a Cloudflare Worker fallback. Public X post IDs go to FxEmbed. The browser fetches media from the platform.
+Speech recognition and caption scanning run on the device. Local media and transcript text stay in the browser. For Instagram Reels (experimental), the Worker requests the public embed by Reel ID and the browser downloads the media from Meta. Some public Reels may be unavailable or slow. Public TikTok links go to TikWM with a Cloudflare Worker fallback. Public X post IDs go to FxEmbed. The browser fetches media from the platform.
 
 The hosted beta records session counts, country, broad referral source, visible time, finishes and copies. The analytics payload excludes links, file names and transcript text. This checkout disables analytics storage by default.
 

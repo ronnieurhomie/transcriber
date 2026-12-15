@@ -101,6 +101,33 @@ async function publicMedia(link, id) {
   }
 }
 
+async function instagramMedia(code) {
+  const failure = () => error(422, 'Instagram did not provide a public video. Choose a saved file.');
+  try {
+    const page = await fetch('https://www.instagram.com/reel/' + code + '/embed/', {
+      redirect: 'manual', signal: AbortSignal.timeout(12000), credentials: 'omit',
+    });
+    if (!page.ok || !page.body) return failure();
+    const decoder = new TextDecoder();
+    let html = '', size = 0;
+    for await (const chunk of page.body) {
+      size += chunk.length;
+      if (size > 1500000) return failure();
+      html += decoder.decode(chunk, { stream: true });
+    }
+    const data = html.replace(/\\+(["/])/g, '$1');
+    const codes = new Set([...data.matchAll(/"shortcode":"([\w-]+)"/g)].map(m => m[1]));
+    const videos = new Set([...data.matchAll(/"video_url":("[^"]+")/g)].map(m => m[1]));
+    if (codes.size !== 1 || !codes.has(code) || videos.size !== 1) return failure();
+    const media = new URL(JSON.parse([...videos][0]));
+    if (media.protocol !== 'https:' || !/^(?:[a-z0-9-]+\.)+(?:cdninstagram\.com|fna\.fbcdn\.net|xx\.fbcdn\.net)$/.test(media.hostname) ||
+        media.username || media.password || media.port) return failure();
+    return Response.json({ video: media.href }, { headers: { 'cache-control': 'no-store' } });
+  } catch {
+    return failure();
+  }
+}
+
 export default {
   async fetch(request, env) {
     const site = new URL(request.url);
@@ -137,21 +164,23 @@ export default {
       return error(403, 'Use the transcript form on this site.');
     }
     const size = Number(request.headers.get('content-length'));
-    if (!Number.isInteger(size) || size < 1 || size > 512) return error(400, 'Paste a full TikTok video URL.');
+    if (!Number.isInteger(size) || size < 1 || size > 512) return error(400, 'Paste a full video link.');
     let link;
     try {
       const { url } = await request.json();
       link = new URL(url);
     } catch {
-      return error(400, 'Paste a valid TikTok URL.');
+      return error(400, 'Paste a valid video link.');
     }
+    const reel = ['https://www.instagram.com', 'https://instagram.com'].includes(link.origin)
+      && !link.username && !link.password && link.pathname.match(/^\/reels?\/([\w-]{6,20})\/?$/);
     const match = link.pathname.match(videoPath);
-    if (!['https://www.tiktok.com', 'https://tiktok.com'].includes(link.origin) ||
-        link.username || link.password || !match) {
-      return error(400, 'Paste a full public TikTok video URL.');
+    if (!reel && (!['https://www.tiktok.com', 'https://tiktok.com'].includes(link.origin) ||
+        link.username || link.password || !match)) {
+      return error(400, 'Paste a public TikTok or Instagram Reel link.');
     }
     const { success } = await env.MEDIA_RATE.limit({ key: request.headers.get('CF-Connecting-IP') || 'unknown' });
     if (!success) return error(429, 'Too many requests. Try again in a minute.');
-    return publicMedia(link, match[1]);
+    return reel ? instagramMedia(reel[1]) : publicMedia(link, match[1]);
   },
 };

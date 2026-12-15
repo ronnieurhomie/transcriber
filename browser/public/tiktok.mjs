@@ -91,9 +91,30 @@ async function fetchXMedia(post) {
 export async function fetchPublicMedia(input) {
   let post;
   try { post = new URL(input); }
-  catch { throw new Error('Paste a public TikTok or X video link.'); }
+  catch { throw new Error('Paste a public TikTok, Instagram Reel or X link.'); }
   if (['x.com', 'www.x.com', 'twitter.com', 'www.twitter.com'].includes(post.hostname)) {
     return fetchXMedia(post);
+  }
+  if (['www.instagram.com', 'instagram.com'].includes(post.hostname)) {
+    if (post.protocol !== 'https:' || post.port || post.username || post.password ||
+        !/^\/reels?\/[\w-]{6,20}\/?$/.test(post.pathname)) {
+      throw new Error('Paste a public Instagram Reel link.');
+    }
+    const response = await fetch('/api/media', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ url: post.origin + post.pathname }), signal: AbortSignal.timeout(16000),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error);
+    const video = new URL(data.video);
+    if (video.protocol !== 'https:' || video.port || video.username || video.password ||
+        !/^(?:[a-z0-9-]+\.)+(?:cdninstagram\.com|fna\.fbcdn\.net|xx\.fbcdn\.net)$/.test(video.hostname)) throw new Error('Unsupported Instagram video.');
+    const media = await fetch(video, { credentials: 'omit', redirect: 'error',
+      referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(90000) });
+    return { buffer: await readMedia(media), source: 'instagram' };
+  }
+  if (['rednote.com', 'xiaohongshu.com', 'xhslink.com'].includes(post.hostname.replace(/^www\./, ''))) {
+    throw new Error('For RedNote, choose a saved video file or screen recording.');
   }
   const { url, id } = normalizeTikTok(input);
   const resolver = new URL('https://www.tikwm.com/api/');

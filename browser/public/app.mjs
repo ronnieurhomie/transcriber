@@ -806,7 +806,7 @@ async function runTranscription(file) {
     result.dataset.mediaMs = Math.round(performance.now() - start);
     jobProgress('Preparing the audio…');
     if (/^video\//.test(file?.type ?? '') || /\.(mp4|mov|webm)$/i.test(file?.name ?? '') ||
-        (!file && ['x', 'direct', 'cloudflare'].includes(source))) {
+        (!file && ['x', 'direct', 'cloudflare', 'instagram'].includes(source))) {
       scanVideoURL = URL.createObjectURL(file ?? new Blob([buffer], { type: 'video/mp4' }));
     }
     const samples = await samplesFrom(buffer);
