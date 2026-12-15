@@ -88,7 +88,60 @@ async function fetchXMedia(post) {
   throw new Error('Could not download this X video. Choose a saved file to transcribe it.');
 }
 
-export async function fetchPublicMedia(input) {
+async function downloadReel(video, progress) {
+  const chunks = [];
+  let received = 0, total = 0;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const controller = new AbortController();
+    let timer;
+    const resetTimeout = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => controller.abort(), 25000);
+    };
+    const resume = received > 0 && total > received;
+    try {
+      resetTimeout();
+      const response = await fetch(video, {
+        credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer',
+        headers: resume ? { Range: 'bytes=' + received + '-' } : {},
+        signal: controller.signal,
+      });
+      if (!response.body || !['video/mp4', 'application/octet-stream'].includes(
+        response.headers.get('content-type')?.split(';')[0])) break;
+      const length = Number(response.headers.get('content-length'));
+      if (response.status === 200) {
+        chunks.length = received = 0;
+        total = length;
+      } else if (!resume || response.status !== 206 || received + length !== total) {
+        break;
+      }
+      if (total > maxBytes) break;
+      const reader = response.body.getReader();
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        received += value.byteLength;
+        if (received > maxBytes) break;
+        chunks.push(value);
+        resetTimeout();
+        const fraction = total ? received / total : undefined;
+        progress?.(total ? 'Downloading Reel · ' + Math.floor(fraction * 100) + '%' : 'Downloading Reel…', fraction);
+      }
+      if (received > maxBytes) break;
+      if (received && (!total || received === total)) return new Blob(chunks).arrayBuffer();
+    } catch {
+      // A stalled connection can resume at the last complete byte.
+    } finally {
+      clearTimeout(timer);
+      controller.abort();
+    }
+    if (!attempt) progress?.('Reconnecting to Instagram…');
+  }
+  if (total > maxBytes || received > maxBytes) throw new Error('This Reel exceeds the 30 MiB limit.');
+  throw new Error('Instagram interrupted the download. Try again.');
+}
+
+export async function fetchPublicMedia(input, progress) {
   let post;
   try { post = new URL(input); }
   catch { throw new Error('Paste a public TikTok, Instagram Reel or X link.'); }
@@ -102,16 +155,14 @@ export async function fetchPublicMedia(input) {
     }
     const response = await fetch('/api/media', {
       method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ url: post.origin + post.pathname }), signal: AbortSignal.timeout(16000),
+      body: JSON.stringify({ url: post.origin + post.pathname }), signal: AbortSignal.timeout(28000),
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error);
     const video = new URL(data.video);
     if (video.protocol !== 'https:' || video.port || video.username || video.password ||
         !/^(?:[a-z0-9-]+\.)+(?:cdninstagram\.com|fna\.fbcdn\.net|xx\.fbcdn\.net)$/.test(video.hostname)) throw new Error('Unsupported Instagram video.');
-    const media = await fetch(video, { credentials: 'omit', redirect: 'error',
-      referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(90000) });
-    return { buffer: await readMedia(media), source: 'instagram' };
+    return { buffer: await downloadReel(video, progress), source: 'instagram' };
   }
   if (['rednote.com', 'xiaohongshu.com', 'xhslink.com'].includes(post.hostname.replace(/^www\./, ''))) {
     throw new Error('For RedNote, choose a saved video file or screen recording.');

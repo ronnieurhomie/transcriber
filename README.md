@@ -8,7 +8,7 @@ Turn a public TikTok video, Instagram Reel or X post into an editable English tr
 
 Paste a public video link and select **Transcribe**, choose a file, or select **Try demo**. Text appears as sections finish. The progress bar shows the download and transcription stages, and the tab title tells you when the transcript is ready.
 
-The browser beta supports **English speech up to 5 minutes and 30 MiB**. Direct links work with **TikTok, X and experimental Instagram Reels**. For YouTube, Xiaohongshu (RedNote), or a blocked link, choose a saved audio or video file.
+The browser beta supports **English speech up to 5 minutes and 30 MiB**. Direct links work with **TikTok, X and public Instagram Reels**. For YouTube, Xiaohongshu (RedNote), or a blocked link, choose a saved audio or video file.
 
 ## Check the wording
 

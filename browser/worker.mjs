@@ -102,9 +102,14 @@ async function publicMedia(link, id) {
 }
 
 async function instagramMedia(code) {
+  const reel = await instagramEmbed(code, 'reel');
+  return reel.ok ? reel : instagramEmbed(code, 'p');
+}
+
+async function instagramEmbed(code, path) {
   const failure = () => error(422, 'Instagram did not provide a public video. Choose a saved file.');
   try {
-    const page = await fetch('https://www.instagram.com/reel/' + code + '/embed/', {
+    const page = await fetch('https://www.instagram.com/' + path + '/' + code + '/embed/', {
       redirect: 'manual', signal: AbortSignal.timeout(12000), credentials: 'omit',
     });
     if (!page.ok || !page.body) return failure();

@@ -2,7 +2,7 @@
 
 ## Browser beta
 
-The [browser app](browser/) processes local media and transcript text on the device. For Instagram Reels (experimental), the Worker requests the public embed by Reel ID and the browser downloads the media from Meta. Some public Reels may be unavailable or slow. Public TikTok links go to TikWM with a Cloudflare fallback. Public X post IDs go to FxEmbed. The Worker serves model downloads and limits requests to media and model routes.
+The [browser app](browser/) processes local media and transcript text on the device. For Instagram Reels, the Worker requests the public embed by Reel ID and the browser downloads the media from Meta. Some public Reels may be unavailable or slow. Public TikTok links go to TikWM with a Cloudflare fallback. Public X post IDs go to FxEmbed. The Worker serves model downloads and limits requests to media and model routes.
 
 The hosted beta collects limited session metrics. Analytics storage is disabled in the default checkout. Keep database bindings and dashboard credentials private. See the [deployment guide](browser/#run-your-own-copy).
 

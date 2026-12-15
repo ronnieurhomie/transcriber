@@ -798,7 +798,7 @@ async function runTranscription(file) {
       buffer = await file.arrayBuffer();
       source = 'file';
     } else {
-      const media = await fetchPublicMedia(el('link').value.trim());
+      const media = await fetchPublicMedia(el('link').value.trim(), jobProgress);
       if (media.tooLong) throw new Error('This prototype supports videos up to 5 minutes.');
       ({ buffer, source } = media);
       captionPlaylist = media.captionPlaylist;

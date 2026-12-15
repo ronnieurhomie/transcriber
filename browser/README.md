@@ -10,9 +10,11 @@ Paste a full public TikTok video, Instagram Reel or X post URL or choose an audi
 
 The browser downloads about 66 MB for the first transcription. Optional rechecking and on-screen scanning download about 252 MB and 7 MB respectively on first use. Browser caching and device performance vary.
 
+For Instagram, paste a full public Reel URL. The browser shows download progress and retries an interrupted transfer once. Instagram must provide playable media through its public embed.
+
 ## Privacy
 
-Speech recognition and caption scanning run on the device. Local media and transcript text stay in the browser. For Instagram Reels (experimental), the Worker requests the public embed by Reel ID and the browser downloads the media from Meta. Some public Reels may be unavailable or slow. Public TikTok links go to TikWM with a Cloudflare Worker fallback. Public X post IDs go to FxEmbed. The browser fetches media from the platform.
+Speech recognition and caption scanning run on the device. Local media and transcript text stay in the browser. For Instagram Reels, the Worker requests the public embed by Reel ID and the browser downloads the media from Meta. Some public Reels may be unavailable or slow. Public TikTok links go to TikWM with a Cloudflare Worker fallback. Public X post IDs go to FxEmbed. The browser fetches media from the platform.
 
 The hosted beta records session counts, country, broad referral source, visible time, finishes and copies. The analytics payload excludes links, file names and transcript text. This checkout disables analytics storage by default.
 
