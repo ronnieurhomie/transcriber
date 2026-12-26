@@ -6,7 +6,7 @@ export function normalizeTikTok(input) {
   try { url = new URL(input); }
   catch { throw new Error('Paste a full public TikTok video URL.'); }
   if (url.protocol !== 'https:' || url.port || url.username || url.password) {
-    throw new Error('Paste a public TikTok video link.');
+    throw new Error('Paste a public TikTok, Instagram Reel or X link.');
   }
   const match = url.pathname.match(/^\/@[a-zA-Z0-9._]+\/video\/(\d{15,22})\/?$/);
   if (hosts.includes(url.hostname) && match) {
@@ -17,7 +17,7 @@ export function normalizeTikTok(input) {
   if ([...hosts, 'vm.tiktok.com', 'vt.tiktok.com'].includes(url.hostname) && shortPath.test(url.pathname)) {
     return { url: url.origin + url.pathname };
   }
-  throw new Error('Paste a public TikTok video link.');
+  throw new Error('Paste a public TikTok, Instagram Reel or X link.');
 }
 
 function isTikTokCDN(url) {

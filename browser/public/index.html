@@ -2,56 +2,38 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Transcriber</title><link rel="stylesheet" href="/style.css">
+<link rel="icon" href="/mark.svg"><title>Transcriber</title><link rel="stylesheet" href="/style.css">
 <script type="module" src="/app.mjs"></script>
 </head>
 <body>
-<div class="app-bar"><div class="app-bar-inner"><span class="app-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Transcriber</span><button id="new-transcript" type="button" class="secondary" hidden>New transcript</button></div></div>
+<div class="app-bar"><div class="app-bar-inner"><button id="back-transcript" type="button" class="secondary" hidden>Back to transcript</button></div></div>
 <main>
 <header class="page-heading">
-<h1>Transcribe a video</h1>
-<p>Paste a TikTok, Instagram Reel or X link, or choose an audio or video file.</p>
+<img class="illustration" src="/voice-text.svg" width="320" height="174" alt=""><h1>Transcriber</h1>
+<p>TikTok, Instagram Reels and X <span>·</span> Up to 5 minutes</p>
 </header>
 <div class="source-panel">
 <form>
 <label for="link">Video link</label>
-<div class="actions link-entry"><input type="url" id="link" required placeholder="Paste video link"><button id="submit" aria-describedby="first-run">Transcribe <span aria-hidden="true">↗</span></button></div>
+<div class="actions link-entry"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7 M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><input autocomplete="off" spellcheck="false" type="url" id="link" aria-describedby="first-run" required enterkeyhint="go" placeholder="Paste a video link"><button id="submit" aria-describedby="first-run">Transcribe</button></div>
 </form>
 <div class="source-actions" id="file-fallback">
-<button type="button" id="choose-file" class="secondary">Choose a file</button>
+<button type="button" id="choose-file" aria-describedby="first-run" class="secondary"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7h8"/></svg>Open file</button>
 <input id="local-file" type="file" accept="audio/*,video/*,.m4a,.mp4,.wav,.mp3" hidden>
-<button type="button" id="demo" class="secondary">Try demo</button>
+<button type="button" id="demo" aria-describedby="first-run" class="secondary"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M10 8l6 4-6 4z"/></svg>Try a sample</button>
 </div>
-<p id="first-run">Runs on your device <span aria-hidden="true">·</span> First run downloads about 66 MB</p>
+<p id="first-run">Transcription stays on your device. <span>First use downloads about 66 MB.</span></p>
 </div>
 <div id="job-status" hidden>
 <div class="actions"><p id="status" role="status"></p><span id="elapsed" aria-hidden="true"></span></div>
 <progress id="job-progress" aria-label="Transcription progress" max="1" hidden></progress>
 </div>
-<section id="result" hidden><div class="actions result-heading"><h2 id="result-title" tabindex="-1">Transcript</h2><div class="actions transcript-actions"><div id="cleanup" role="group" aria-label="Transcript view" hidden><button id="show-original" type="button" aria-pressed="true">Original</button><button id="show-cleaned" type="button" aria-pressed="false">Cleaned</button></div><button id="edit-transcript" type="button" class="secondary" hidden>Edit</button><button id="copy" class="secondary" aria-label="Copy transcript">Copy</button><button id="copy-cleaned" class="secondary" aria-label="Copy cleaned text" hidden>Copy</button><button id="review-toggle" type="button" class="secondary" aria-controls="recheck-controls" aria-expanded="false" hidden>Review</button></div></div>
+<section id="result" hidden><div class="actions result-heading"><div class="document-name"><button id="new-transcript" aria-label="New transcript" title="New transcript" type="button" class="secondary" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" width="21" height="21"><path d="M13 5H6a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-7 M9 15l1-4 9-9 3 3-9 9z"/></svg></button><h2 id="result-title" tabindex="-1">Transcript</h2></div><div class="actions transcript-actions"><div id="cleanup" role="group" aria-label="Transcript view" hidden><button id="show-original" type="button" aria-pressed="true">Original</button><button id="show-cleaned" type="button" aria-pressed="false">Cleaned</button></div><div class="tools"><button id="edit-transcript" type="button" class="secondary" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" width="21" height="21"><path d="M4 16 16 4a2.83 2.83 0 0 1 4 4L8 20l-5 1z M14 6l4 4"/></svg><span>Edit</span></button><button id="review-toggle" aria-label="Review" title="Review a section" type="button" class="secondary" aria-controls="recheck-controls" aria-expanded="false" hidden><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h8m4 0h6M3 17h3m4 0h11 M15 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M10 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg><span>Review</span></button><button id="copy" title="Copy transcript" class="secondary" aria-label="Copy transcript"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M11 8h7q3 0 3 3v8q0 3-3 3h-7q-3 0-3-3v-8q0-3 3-3Z M5 16q-2 0-2-3V5q0-3 3-3h7q3 0 3 3"/></svg><span>Copy</span></button><button id="copy-cleaned" title="Copy cleaned text" class="secondary" aria-label="Copy cleaned text" hidden><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M11 8h7q3 0 3 3v8q0 3-3 3h-7q-3 0-3-3v-8q0-3 3-3Z M5 16q-2 0-2-3V5q0-3 3-3h7q3 0 3 3"/></svg><span>Copy</span></button></div></div></div>
 <aside id="quality" aria-label="Check transcript" hidden><p></p><div></div></aside>
 <div class="review-layout">
-<div id="replay" hidden>
-<audio id="source-audio" preload="metadata"></audio>
-<div class="player-ui" role="group" aria-label="Audio playback">
-<div class="player-actions">
-<button id="play-audio" type="button" aria-label="Play audio" disabled><span aria-hidden="true"></span></button>
-<button id="rewind-audio" type="button" class="secondary" disabled aria-label="Back 10 seconds">↶ <small>10</small></button>
-<select id="playback-speed" aria-label="Playback speed">
-<option value="0.75">0.75×</option><option value="1" selected>1×</option>
-<option value="1.25">1.25×</option><option value="1.5">1.5×</option>
-<option value="1.75">1.75×</option><option value="2">2×</option>
-<option value="2.5">2.5×</option><option value="3">3×</option>
-</select>
-</div>
-<input id="seek-audio" type="range" min="0" max="1" step="0.01" value="0" aria-label="Audio position" disabled>
-<div class="player-time" aria-hidden="true"><span id="audio-time">0:00</span><span id="audio-duration">0:00</span></div>
-<div class="volume-row"><label for="audio-volume">Volume</label><input type="range" id="audio-volume" min="0" max="1" step="0.05" value="1"></div>
-</div>
-</div>
 <div class="transcript-column">
-<p id="reader-hint" hidden>Click a word to jump to its audio.</p>
-<div id="transcript-reader" aria-label="Timed transcript" hidden></div>
+
+<div id="transcript-reader" aria-label="Timed transcript. Select a word to seek." hidden></div>
 <div id="transcript-editor">
 <div id="playback-highlight" aria-hidden="true" hidden></div>
 <textarea id="text" aria-label="Transcript" rows="12"></textarea>
@@ -60,7 +42,7 @@
 <p id="cleanup-status" role="status" hidden></p>
 </div>
 <aside id="recheck-controls" aria-labelledby="review-title" hidden>
-<h3 id="review-title">Review a section</h3>
+<h3 id="review-title" tabindex="-1">Review a section</h3><button id="close-review" type="button" class="secondary" aria-label="Close review"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 <div class="review-workspace">
 <div class="actions review-section">
 <select id="section" aria-label="Transcript section"><option value="">Choose a section</option></select>
@@ -91,6 +73,24 @@
 <section id="caption-comparison" aria-label="Source caption comparison" hidden>
 <p id="caption-status" role="status"></p>
 <ul id="caption-differences"></ul>
-</section></div></aside></div></section>
+</section></div></aside><div id="replay" hidden>
+<audio id="source-audio" preload="metadata"></audio>
+<div class="player-ui" role="group" aria-label="Audio playback">
+<div class="player-actions">
+<button id="play-audio" type="button" aria-label="Play audio" disabled><span aria-hidden="true"></span></button>
+<button id="rewind-audio" type="button" class="secondary" disabled aria-label="Back 10 seconds"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2 5 6l4 4 M5 6h8a8 8 0 1 1-8 11"/></svg><small>10</small></button>
+<select id="playback-speed" aria-label="Playback speed">
+<option value="0.75">0.75×</option><option value="1" selected>1×</option>
+<option value="1.25">1.25×</option><option value="1.5">1.5×</option>
+<option value="1.75">1.75×</option><option value="2">2×</option>
+<option value="2.5">2.5×</option><option value="3">3×</option>
+</select>
+</div>
+<div class="timeline"><canvas id="signal" width="1200" height="90" aria-hidden="true"></canvas><input id="seek-audio" type="range" min="0" max="1" step="0.01" value="0" aria-label="Audio position" disabled></div>
+<div class="player-time" aria-hidden="true"><span id="audio-time">0:00</span><span id="audio-duration">0:00</span></div>
+<div class="volume-row"><label for="audio-volume" aria-label="Volume"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3z M16 8a6 6 0 0 1 0 8 M19 5a10 10 0 0 1 0 14"/></svg></label><input type="range" aria-label="Volume" id="audio-volume" min="0" max="1" step="0.05" value="1"></div>
+</div>
+</div>
+</div></section>
 <footer><details><summary>Limits, privacy &amp; licenses</summary><p>English speech, up to 5 minutes and 30 MiB. Local files and transcripts stay in your browser.</p><p>For public Reels, Cloudflare requests the Instagram embed using the Reel ID. Public TikTok links go to TikWM, with Cloudflare as a fallback. Public X post IDs go to FxEmbed.</p><p>Usage analytics count visits, country, broad traffic source, time the page is visible, and when a transcript is finished or copied. Analytics use no cookies and collect no pasted links, files, or transcript text.</p><p><a href="/licenses/">Open-source licenses</a></p></details></footer>
 </main></body></html>

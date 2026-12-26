@@ -57,6 +57,7 @@ function updatePlayer() {
   playButton.setAttribute('aria-label', playButton.hasAttribute('data-playing') ? 'Pause audio' : 'Play audio');
   seek.max = ready ? player.duration : 1;
   seek.value = player.currentTime;
+  seek.parentElement.style.setProperty('--played', (ready ? player.currentTime / player.duration * 100 : 0) + '%');
   const elapsed = clock(player.currentTime);
   const duration = clock(ready ? player.duration : 0);
   seek.setAttribute('aria-valuetext', elapsed + ' of ' + duration);
@@ -104,7 +105,7 @@ function renderReader() {
     originalTokens.every((token, index) => token[0] === cleanedTokens[index][0]));
   const fragment = document.createDocumentFragment();
   let cursor = 0;
-  let tokenIndex = 0;
+  let tokenIndex = 0, paragraphStart = 0;
   readerWords.clear();
   activeReaderWord = undefined;
   for (const section of sections.values()) {
@@ -127,6 +128,12 @@ function renderReader() {
       const span = document.createElement('span');
       span.textContent = text.slice(start, end);
       span.dataset.time = word.start;
+      // Visual breaks only. Copy, edits and word offsets use the original text.
+      if (!cleanedView && start - paragraphStart > 150 && /^[A-Z]/.test(text[start]) &&
+          /[.!?]["’”]?\s*$/.test(text.slice(Math.max(0, start - 6), start))) {
+        span.classList.add('new-passage');
+        paragraphStart = start;
+      }
       if (first) {
         span.tabIndex = 0;
         span.setAttribute('role', 'button');
@@ -410,10 +417,19 @@ function setReviewOpen(open) {
   reviewToggle.setAttribute('aria-expanded', String(open));
 }
 
+el('close-review').onclick = () => {
+  setReviewOpen(false);
+  reviewToggle.focus();
+};
+reviewPanel.onkeydown = event => {
+  if (event.key === 'Escape') el('close-review').click();
+};
 reviewToggle.onclick = () => {
   const open = reviewPanel.hidden;
   setReviewOpen(open);
   if (!open) return;
+  el('review-title').focus({ preventScroll: true });
+  reviewPanel.scrollIntoView({ block: 'nearest' });
   const picker = el('section');
   if (!picker.value) {
     const time = player.currentTime;
@@ -588,7 +604,29 @@ function resetPlayback() {
   el('section').length = 1;
   el('section').value = '';
 }
+function drawSignal(samples) {
+  const canvas = el('signal');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const step = Math.ceil(samples.length / 150);
+  const peaks = [];
+  for (let start = 0; start < samples.length; start += step) {
+    let energy = 0;
+    for (let i = start; i < Math.min(samples.length, start + step); i++) {
+      energy += samples[i] * samples[i];
+    }
+    peaks.push(Math.sqrt(energy / Math.min(step, samples.length - start)));
+  }
+  const max = Math.max(0.001, ...peaks);
+  ctx.fillStyle = '#8173de';
+  peaks.forEach((peak, index) => {
+    const height = Math.max(4, 84 * peak / max);
+    ctx.fillRect(index * 8, (90 - height) / 2, 5, height);
+  });
+}
 function playbackAudio(samples) {
+  drawSignal(samples);
   // Reuse the exact mono audio sent to Whisper, without retaining the video.
   const wav = new ArrayBuffer(44 + samples.length * 2);
   const header = new DataView(wav);
@@ -667,6 +705,8 @@ function startJob(message, title) {
   const update = () => { el('elapsed').textContent = clock((performance.now() - started) / 1000); };
   el('job-status').hidden = false;
   el('job-status').dataset.state = 'working';
+  el('link').readOnly = true;
+  el('new-transcript').disabled = true;
   el('elapsed').hidden = false;
   el('job-progress').hidden = false;
   document.title = title + ' · Transcriber';
@@ -676,6 +716,8 @@ function startJob(message, title) {
 }
 function finishJob(message, state) {
   clearInterval(elapsedTimer);
+  el('link').readOnly = false;
+  el('new-transcript').disabled = false;
   el('elapsed').hidden = true;
   el('job-progress').hidden = true;
   el('job-status').dataset.state = state;
@@ -689,7 +731,7 @@ async function samplesFrom(buffer) {
     const audio = await context.decodeAudioData(buffer).catch(() => {
       throw new Error('Could not read the audio. Try an MP3, WAV, or MP4 with sound.');
     });
-    if (audio.duration > 301) throw new Error('This prototype supports videos up to 5 minutes.');
+    if (audio.duration > 301) throw new Error('Choose a clip up to 5 minutes long.');
     const mono = new OfflineAudioContext(1, Math.ceil(audio.duration * 16000), 16000);
     const source = mono.createBufferSource();
     source.buffer = audio;
@@ -800,15 +842,21 @@ function showCleaned(show) {
   updateTranscriptView();
 }
 function updateTranscriptView() {
+  for (const button of [el('copy'), el('copy-cleaned')]) {
+    clearTimeout(button.resetCopy);
+    delete button.dataset.copied;
+  }
   const show = cleanedView;
   if (show) updateCleanup();
   el('copy-cleaned').hidden = !show;
   el('copy').hidden = show;
   reader.hidden = !completed || editing;
-  el('reader-hint').hidden = reader.hidden;
+
   el('transcript-editor').hidden = !reader.hidden;
   editButton.hidden = !completed || show;
-  editButton.textContent = editing ? 'Done' : 'Edit';
+  editButton.querySelector('span').textContent = editing ? 'Done' : 'Edit';
+  editButton.title = editButton.ariaLabel = editing ? 'Done' : 'Edit';
+  editButton.toggleAttribute('data-editing', editing);
   el('show-original').setAttribute('aria-pressed', String(!show));
   el('show-cleaned').setAttribute('aria-pressed', String(show));
   el('copy-status').hidden = el('cleanup-status').hidden = true;
@@ -823,15 +871,32 @@ editButton.onclick = () => {
 el('show-original').onclick = () => showCleaned(false);
 el('show-cleaned').onclick = () => showCleaned(true);
 el('new-transcript').onclick = () => {
+  player.pause();
+  el('result').hidden = el('job-status').hidden = true;
+  el('back-transcript').hidden = false;
+  document.title = 'Transcriber';
   document.querySelector('main').classList.remove('source-collapsed');
   el('new-transcript').hidden = true;
+  el('link').value = '';
   el('link').focus();
+};
+el('back-transcript').onclick = () => {
+  document.querySelector('main').classList.add('source-collapsed');
+  el('back-transcript').hidden = true;
+  el('new-transcript').hidden = el('result').hidden = false;
+  updateQuality();
+  el('result-title').focus();
 };
 async function copyText(text, feedback) {
   feedback.hidden = false;
+  feedback.removeAttribute('data-fallback');
   try {
     await navigator.clipboard.writeText(text);
     feedback.textContent = 'Copied.';
+    const button = feedback.id === 'copy-status' ? el('copy') : el('copy-cleaned');
+    button.dataset.copied = '';
+    clearTimeout(button.resetCopy);
+    button.resetCopy = setTimeout(() => delete button.dataset.copied, 1600);
     if (completed && !copiedCurrentTranscript) {
       copiedCurrentTranscript = true;
       transcriptCopied();
@@ -845,6 +910,7 @@ async function copyText(text, feedback) {
       window.getSelection()?.removeAllRanges();
       window.getSelection()?.addRange(range);
     }
+    feedback.dataset.fallback = '';
     feedback.textContent = 'Transcript selected. Use your browser’s copy command.';
   }
 }
@@ -857,6 +923,7 @@ async function runTranscription(file) {
   el('local-file').disabled = true;
   fileButton.disabled = el('demo').disabled = true;
   let offerFallback = !file;
+  el('back-transcript').hidden = true;
   const result = el('result');
   const field = el('text');
   const heading = el('result-title');
@@ -886,7 +953,7 @@ async function runTranscription(file) {
       source = 'file';
     } else {
       const media = await fetchPublicMedia(el('link').value.trim(), jobProgress);
-      if (media.tooLong) throw new Error('This prototype supports videos up to 5 minutes.');
+      if (media.tooLong) throw new Error('Choose a clip up to 5 minutes long.');
       ({ buffer, source } = media);
       captionPlaylist = media.captionPlaylist;
     }

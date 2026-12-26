@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 174" fill="none">
+<defs>
+ <linearGradient id="blue" x1=".16" y1="0" x2=".85" y2="1"><stop stop-color="#79e1ff"/><stop offset=".44" stop-color="#508dff"/><stop offset="1" stop-color="#4532ed"/></linearGradient>
+ <linearGradient id="purple" x1=".1" y1=".15" x2=".92" y2=".9"><stop stop-color="#c6a9ff" stop-opacity=".72"/><stop offset=".46" stop-color="#9458ff" stop-opacity=".88"/><stop offset="1" stop-color="#6136e9"/></linearGradient>
+ <linearGradient id="rim" x2=".4" y2="1"><stop stop-color="white"/><stop offset=".6" stop-color="white" stop-opacity=".25"/><stop offset="1" stop-color="#c3b2ff" stop-opacity=".5"/></linearGradient>
+ <filter id="shade" x="-50%" y="-50%" width="200%" height="210%"><feDropShadow dx="0" dy="9" stdDeviation="9" flood-color="#472199" flood-opacity=".18"/></filter>
+ <filter id="soft"><feGaussianBlur stdDeviation="9"/></filter>
+</defs>
+<g filter="url(#shade)">
+<g transform="rotate(-9 110 70)">
+<path d="M76 16h74q33 0 33 33v31q0 33-33 33h-44l-26 17q-6 4-5-4l2-13q-34 0-34-33V49q0-33 33-33Z" fill="url(#blue)" stroke="url(#rim)" stroke-width="2"/>
+<path d="M64 45Q71 25 96 26h43" stroke="#fff" stroke-width="13" stroke-opacity=".36" filter="url(#soft)"/>
+<path d="M66 60v9m12-17v25m12-36v47m12-60v73m12-52v31m12-39v47m12-31v15m12-19v23m12-15v7" stroke="white" stroke-linecap="round" stroke-width="6"/>
+</g>
+<g transform="rotate(8 211 97)">
+<path d="M170 47h74q33 0 33 33v26q0 33-33 33l2 14q1 7-6 3l-25-17h-45q-33 0-33-33V80q0-33 33-33Z" fill="url(#purple)" stroke="url(#rim)" stroke-width="2"/>
+<path d="M152 84q0-24 31-25h52" stroke="white" stroke-width="15" opacity=".42" filter="url(#soft)"/>
+<path d="M166 76h82m-82 17h82m-82 17h49" stroke="white" stroke-width="7" stroke-linecap="round"/>
+</g></g></svg>
