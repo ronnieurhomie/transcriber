@@ -1,8 +1,8 @@
 # Transcriber for the browser
 
-[Open Transcriber](https://transcriber.next-ai-lab.workers.dev/)
+[Open Transcriber](https://transcriber.next-ai-lab.workers.dev/) · [Watch the demo](https://ronnyew.com/media/transcriber/demo.mp4) · [Screenshots](../README.md#try-the-demo-yourself)
 
-Paste a full public TikTok video, Instagram Reel or X post URL or choose an audio or video file. Select **Transcribe**. English speech up to 5 minutes and 30 MiB is supported. If a platform blocks a link, try a saved file.
+Paste a full public TikTok video, Instagram Reel or X post URL and select **Transcribe**. You can also choose **Open file** or **Try a sample**. English speech up to 5 minutes and 30 MiB is supported. If a platform blocks a link, try a saved file.
 
 - Follow the words during playback or click the text to seek.
 - Edit and copy the original, or copy a reading version with punctuation cleanup.

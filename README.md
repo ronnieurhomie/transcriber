@@ -1,14 +1,29 @@
 # Transcriber
 
-Turn a public TikTok video, Instagram Reel or X post into an editable English transcript in your browser. You can also choose a recording from your device. Free to use, with no signup or installation.
+Transcribe short videos for free in your browser. Paste a public TikTok, Instagram Reel or X link, or open a recording from your device. No signup, installation or monthly quota.
 
-**[Open Transcriber](https://transcriber.next-ai-lab.workers.dev/)** · [Browser source and setup](browser/)
+**[Open Transcriber](https://transcriber.next-ai-lab.workers.dev/)** · [Watch the 13-second demo](https://ronnyew.com/media/transcriber/demo.mp4) · [Read the case study](https://ronnyew.com/projects/transcriber/) · [Browser setup](browser/)
 
-## Get a transcript
+[![Transcriber highlighting “forget” during playback. Watch the 13-second demo.](docs/images/review.png)](https://ronnyew.com/media/transcriber/demo.mp4)
 
-Paste a public video link and select **Transcribe**. You can also choose **Open file** or **Try a sample**. Text appears as sections finish. The progress bar shows the download and transcription stages, and the tab title changes to **Transcript ready** or **Check transcript**.
+## Try the demo yourself
 
-The browser beta supports **English speech up to 5 minutes and 30 MiB**. Direct links work with **TikTok, X and public Instagram Reels**. For YouTube, Xiaohongshu (RedNote), or a blocked link, choose a saved audio or video file.
+Select **Try a sample** to transcribe the same clip. The speaker asks for car blueprints, then changes his mind. Click **forget** in the transcript to hear the reversal around 1:07. Select **Edit** to correct the line, then **Done** to return to playback.
+
+<details>
+<summary>See the start screen and the corrected line</summary>
+
+![Start screen with a video link field, Transcribe, Open file and Try a sample.](docs/images/start.png)
+
+![The manually corrected phrase “forget all about that” selected in the editor.](docs/images/editing.png)
+
+</details>
+
+## Transcribe your own clip
+
+Paste a link and select **Transcribe**, or choose **Open file**. Text appears section by section. The tab title changes to **Transcript ready** or **Check transcript** when processing finishes.
+
+The browser version supports **English speech up to 5 minutes and 30 MiB**. If a platform blocks a link, or your clip is from YouTube or RedNote, open a saved audio or video file instead.
 
 ## Check the wording
 
